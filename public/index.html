@@ -1,277 +1,1171 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>University Schedule Manager</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <title>ARID Schedule — University Schedule Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
   <style>
-    body { background-color: #f0f4f8; }
-    .navbar { background: linear-gradient(135deg, #1a1a2e, #16213e); }
-    .hero { background: linear-gradient(135deg, #1a1a2e, #0f3460); color: white; padding: 60px 0; }
-    .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-    .btn-primary { background: #0f3460; border: none; }
-    .btn-primary:hover { background: #16213e; }
-    .badge-day { background: #0f3460; color: white; padding: 5px 10px; border-radius: 20px; font-size: 12px; }
-    .class-card { transition: transform 0.2s; }
-    .class-card:hover { transform: translateY(-5px); }
-    .nav-link { color: rgba(255,255,255,0.8) !important; }
-    .nav-link:hover { color: white !important; }
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161e;
+      --surface2: #1a1e2a;
+      --surface3: #222638;
+      --border: #2a2f42;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --accent3: #f7954f;
+      --text: #e8eaf2;
+      --text2: #8b90a8;
+      --text3: #5a5f78;
+      --success: #3ecf8e;
+      --danger: #f76f6f;
+      --warning: #f7c94f;
+      --sidebar-w: 260px;
+
+      --day-mon: #4f8ef7;
+      --day-tue: #7c5cfc;
+      --day-wed: #3ecf8e;
+      --day-thu: #f7954f;
+      --day-fri: #f76f6f;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-brand {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; margin-bottom: 12px;
+    }
+
+    .sidebar-brand h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px; font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .sidebar-brand p {
+      font-size: 11px; color: var(--text3);
+      margin-top: 2px; letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 10px; font-weight: 600;
+      color: var(--text3); text-transform: uppercase;
+      letter-spacing: 1.2px; padding: 4px 12px 8px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 14px;
+      color: var(--text2); font-weight: 400;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(79,142,247,0.15), rgba(124,92,252,0.15));
+      color: var(--accent);
+      font-weight: 500;
+      border: 1px solid rgba(79,142,247,0.2);
+    }
+
+    .nav-item i { font-size: 16px; width: 20px; text-align: center; }
+
+    .nav-divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+    /* Semester folder items */
+    .sem-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 13px;
+      color: var(--text2); transition: all 0.15s ease;
+      margin-bottom: 2px; position: relative;
+    }
+
+    .sem-item:hover { background: var(--surface2); color: var(--text); }
+
+    .sem-item.active {
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .sem-item.active::before {
+      content: '';
+      position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 3px; height: 60%;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2));
+      border-radius: 0 2px 2px 0;
+    }
+
+    .sem-badge {
+      margin-left: auto;
+      background: var(--surface3);
+      color: var(--text3);
+      font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 20px;
+      min-width: 22px; text-align: center;
+    }
+
+    .sem-item.active .sem-badge {
+      background: rgba(79,142,247,0.2);
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      background: var(--surface2);
+    }
+
+    .user-avatar {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .user-info h4 { font-size: 12px; font-weight: 600; color: var(--text); }
+    .user-info p { font-size: 10px; color: var(--text3); }
+
+    /* ─── MAIN CONTENT ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── TOPBAR ─── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex; align-items: center; gap: 16px;
+      position: sticky; top: 0; z-index: 50;
+    }
+
+    .topbar-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px; font-weight: 700;
+      flex: 1;
+    }
+
+    .topbar-title span { color: var(--text3); font-weight: 400; font-size: 14px; display: block; font-family: 'DM Sans', sans-serif; margin-top: 1px; }
+
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 14px;
+      width: 240px; transition: all 0.2s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.1);
+    }
+
+    .search-box i { color: var(--text3); font-size: 14px; }
+    .search-box input {
+      background: none; border: none; outline: none;
+      color: var(--text); font-size: 13px; width: 100%;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .search-box input::placeholder { color: var(--text3); }
+
+    .btn-add {
+      display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white; border: none; border-radius: 10px;
+      padding: 9px 18px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(79,142,247,0.3); }
+
+    /* ─── PAGE CONTENT ─── */
+    .page { display: none; padding: 32px; }
+    .page.active { display: block; }
+
+    /* ─── STATS CARDS ─── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px; margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      display: flex; align-items: flex-start; gap: 14px;
+      transition: all 0.2s;
+    }
+
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    .stat-card:nth-child(1) .stat-icon { background: rgba(79,142,247,0.15); color: var(--accent); }
+    .stat-card:nth-child(2) .stat-icon { background: rgba(124,92,252,0.15); color: var(--accent2); }
+    .stat-card:nth-child(3) .stat-icon { background: rgba(62,207,142,0.15); color: var(--success); }
+    .stat-card:nth-child(4) .stat-icon { background: rgba(247,149,79,0.15); color: var(--accent3); }
+
+    .stat-info h3 { font-size: 26px; font-weight: 700; font-family: 'Syne', sans-serif; line-height: 1; }
+    .stat-info p { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+    /* ─── SEMESTER VIEW ─── */
+    .semester-header {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .sem-folder-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .semester-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 700;
+    }
+
+    .semester-header p { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+    /* ─── DAY FILTER ─── */
+    .day-filters {
+      display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+
+    .day-btn {
+      padding: 6px 16px; border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--text2);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+    }
+
+    .day-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .day-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .day-btn[data-day="Monday"].active { background: var(--day-mon); border-color: var(--day-mon); }
+    .day-btn[data-day="Tuesday"].active { background: var(--day-tue); border-color: var(--day-tue); }
+    .day-btn[data-day="Wednesday"].active { background: var(--day-wed); border-color: var(--day-wed); }
+    .day-btn[data-day="Thursday"].active { background: var(--day-thu); border-color: var(--day-thu); }
+    .day-btn[data-day="Friday"].active { background: var(--day-fri); border-color: var(--day-fri); }
+
+    /* ─── CLASS CARDS GRID ─── */
+    .classes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      transition: all 0.2s; position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.3s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .class-card:hover {
+      border-color: var(--border);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    .class-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .class-card[data-day="Monday"]::before { background: var(--day-mon); }
+    .class-card[data-day="Tuesday"]::before { background: var(--day-tue); }
+    .class-card[data-day="Wednesday"]::before { background: var(--day-wed); }
+    .class-card[data-day="Thursday"]::before { background: var(--day-thu); }
+    .class-card[data-day="Friday"]::before { background: var(--day-fri); }
+
+    .card-top {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+
+    .day-pill {
+      font-size: 10px; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.8px;
+    }
+
+    [data-day="Monday"] .day-pill { background: rgba(79,142,247,0.15); color: var(--day-mon); }
+    [data-day="Tuesday"] .day-pill { background: rgba(124,92,252,0.15); color: var(--day-tue); }
+    [data-day="Wednesday"] .day-pill { background: rgba(62,207,142,0.15); color: var(--day-wed); }
+    [data-day="Thursday"] .day-pill { background: rgba(247,149,79,0.15); color: var(--day-thu); }
+    [data-day="Friday"] .day-pill { background: rgba(247,111,111,0.15); color: var(--day-fri); }
+
+    .card-actions { display: flex; gap: 6px; }
+
+    .btn-icon {
+      width: 28px; height: 28px;
+      border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 12px; transition: all 0.15s;
+    }
+
+    .btn-icon:hover.edit { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.1); }
+    .btn-icon:hover.delete { border-color: var(--danger); color: var(--danger); background: rgba(247,111,111,0.1); }
+
+    .class-subject {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px; font-weight: 700;
+      margin-bottom: 12px; color: var(--text);
+      line-height: 1.3;
+    }
+
+    .class-meta {
+      display: flex; flex-direction: column; gap: 7px;
+    }
+
+    .meta-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--text2);
+    }
+
+    .meta-row i { font-size: 13px; color: var(--text3); width: 16px; }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      grid-column: 1 / -1;
+    }
+
+    .empty-icon {
+      width: 72px; height: 72px;
+      background: var(--surface2);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin: 0 auto 20px;
+    }
+
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 18px; margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+
+    .btn-empty {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white; border: none; border-radius: 10px;
+      padding: 10px 20px; font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-empty:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ─── ADD CLASS FORM ─── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px;
+      max-width: 640px;
+    }
+
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 700;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .form-title i {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-size: 12px; font-weight: 600;
+      color: var(--text3); text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .form-control {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px; padding: 10px 14px;
+      color: var(--text); font-size: 14px;
+      outline: none; transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.1);
+    }
+
+    .form-control option { background: var(--surface2); }
+
+    .btn-submit {
+      width: 100%; padding: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: all 0.2s; margin-top: 8px;
+      font-family: 'DM Sans', sans-serif;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 15px rgba(79,142,247,0.3); }
+
+    /* ─── ABOUT PAGE ─── */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+    }
+
+    .about-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 700;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .about-card h3 i { color: var(--accent); }
+
+    .tech-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .tech-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: var(--surface2);
+      border-radius: 8px; font-size: 13px;
+    }
+
+    .tech-badge {
+      font-size: 10px; font-weight: 600;
+      padding: 2px 8px; border-radius: 20px;
+      background: rgba(79,142,247,0.15); color: var(--accent);
+    }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: none; align-items: center; justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px;
+      width: 520px; max-width: 95vw;
+      animation: modalIn 0.25s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .modal-header h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px; font-weight: 700;
+    }
+
+    .btn-close-modal {
+      width: 30px; height: 30px;
+      border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+    }
+
+    .btn-close-modal:hover { color: var(--danger); border-color: var(--danger); }
+
+    .modal-footer {
+      display: flex; gap: 10px; margin-top: 20px;
+    }
+
+    .btn-cancel {
+      flex: 1; padding: 11px;
+      background: var(--surface2); color: var(--text2);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 13px; cursor: pointer; transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-cancel:hover { border-color: var(--text2); color: var(--text); }
+
+    .btn-save {
+      flex: 2; padding: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white; border: none; border-radius: 10px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+
+    .btn-save:hover { opacity: 0.9; }
+
+    /* ─── TOAST ─── */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px;
+      z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .toast {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px;
+      font-size: 13px; min-width: 280px;
+      animation: toastIn 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.success i { color: var(--success); }
+    .toast.error i { color: var(--danger); }
+
+    /* ─── LOADING ─── */
+    .loading-state {
+      text-align: center; padding: 50px;
+      grid-column: 1 / -1; color: var(--text3); font-size: 13px;
+    }
+
+    .spinner {
+      width: 28px; height: 28px;
+      border: 2px solid var(--surface3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── MOBILE TOGGLE ─── */
+    .mobile-toggle {
+      display: none;
+      width: 36px; height: 36px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .mobile-toggle { display: flex; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .page { padding: 20px 16px; }
+      .topbar { padding: 12px 16px; }
+      .search-box { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .overlay-bg {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 99; display: none;
+    }
+    .overlay-bg.open { display: block; }
   </style>
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="#"><i class="bi bi-calendar-week"></i> ARID Schedule Manager</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-icon">🎓</div>
+    <h1>ARID Schedule</h1>
+    <p>University Schedule Manager</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('add', this)">
+      <i class="bi bi-plus-circle"></i> Add Class
+    </div>
+
+    <div class="nav-divider"></div>
+    <div class="nav-label">Semesters</div>
+
+    <div id="semesterList">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="nav-divider"></div>
+    <div class="nav-label">Info</div>
+    <div class="nav-item" onclick="showPage('about', this)">
+      <i class="bi bi-info-circle"></i> About
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">AS</div>
+      <div class="user-info">
+        <h4>Ali Salman</h4>
+        <p>22-CS-150 • ARID University</p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile overlay -->
+<div class="overlay-bg" id="overlayBg" onclick="closeSidebar()"></div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="mobile-toggle" onclick="toggleSidebar()">
+      <i class="bi bi-list"></i>
+    </div>
+    <div class="topbar-title" id="topbarTitle">
+      Dashboard
+      <span id="topbarSub">Overview of your schedule</span>
+    </div>
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search classes..." id="globalSearch" oninput="handleSearch()"/>
+    </div>
+    <button class="btn-add" onclick="showPage('add', null)">
+      <i class="bi bi-plus"></i> Add Class
     </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="#schedule">Schedule</a></li>
-        <li class="nav-item"><a class="nav-link" href="#add">Add Class</a></li>
-        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
-      </ul>
-    </div>
   </div>
-</nav>
 
-<!-- Home Section -->
-<section id="home" class="hero text-center">
-  <div class="container">
-    <h1 class="display-4 fw-bold mb-3"><i class="bi bi-mortarboard"></i> University Schedule Manager</h1>
-    <p class="lead mb-4">Manage your university classes easily — Add, View, Edit and Delete your schedule</p>
-    <a href="#schedule" class="btn btn-light btn-lg me-2"><i class="bi bi-eye"></i> View Schedule</a>
-    <a href="#add" class="btn btn-outline-light btn-lg"><i class="bi bi-plus-circle"></i> Add Class</a>
-  </div>
-</section>
-
-<!-- Schedule Section -->
-<section id="schedule" class="py-5">
-  <div class="container">
-    <h2 class="fw-bold mb-4"><i class="bi bi-table"></i> My Schedule</h2>
-    <div class="row mb-3">
-      <div class="col-md-4">
-        <select class="form-select" id="filterDay" onchange="filterClasses()">
-          <option value="">All Days</option>
-          <option>Monday</option>
-          <option>Tuesday</option>
-          <option>Wednesday</option>
-          <option>Thursday</option>
-          <option>Friday</option>
-        </select>
+  <!-- ── DASHBOARD PAGE ── -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-collection"></i></div>
+        <div class="stat-info"><h3 id="statTotal">0</h3><p>Total Classes</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+        <div class="stat-info"><h3 id="statToday">0</h3><p>Today's Classes</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-folder2-open"></i></div>
+        <div class="stat-info"><h3 id="statSems">0</h3><p>Active Semesters</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-person-workspace"></i></div>
+        <div class="stat-info"><h3 id="statTeachers">0</h3><p>Unique Teachers</p></div>
       </div>
     </div>
-    <div class="row" id="classesContainer">
-      <div class="col-12 text-center py-5">
-        <div class="spinner-border text-primary"></div>
-        <p class="mt-2">Loading classes...</p>
+
+    <!-- Today's schedule -->
+    <div style="margin-bottom: 24px;">
+      <h2 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+        <i class="bi bi-calendar-day" style="color:var(--accent)"></i> Today's Schedule
+        <span id="todayDay" style="font-size:12px;color:var(--text3);font-family:'DM Sans',sans-serif;font-weight:400;"></span>
+      </h2>
+      <div class="classes-grid" id="todayClasses"></div>
+    </div>
+
+    <!-- All semesters overview -->
+    <h2 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+      <i class="bi bi-collection" style="color:var(--accent2)"></i> All Semesters
+    </h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;" id="semesterOverview"></div>
+  </div>
+
+  <!-- ── SEMESTER PAGE ── -->
+  <div class="page" id="page-semester">
+    <div class="semester-header">
+      <div class="sem-folder-icon">📁</div>
+      <div>
+        <h2 id="semPageTitle">1st Semester</h2>
+        <p id="semPageSub">0 classes</p>
       </div>
     </div>
-  </div>
-</section>
 
-<!-- Add Class Section -->
-<section id="add" class="py-5 bg-white">
-  <div class="container">
-    <h2 class="fw-bold mb-4"><i class="bi bi-plus-circle"></i> Add New Class</h2>
-    <div class="card p-4" style="max-width: 600px;">
-      <div id="formMessage"></div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Subject Name</label>
-        <input type="text" class="form-control" id="subject" placeholder="e.g. Web Technologies"/>
+    <div class="day-filters" id="dayFilters">
+      <button class="day-btn active" data-day="All" onclick="filterByDay('All', this)">All Days</button>
+      <button class="day-btn" data-day="Monday" onclick="filterByDay('Monday', this)">Monday</button>
+      <button class="day-btn" data-day="Tuesday" onclick="filterByDay('Tuesday', this)">Tuesday</button>
+      <button class="day-btn" data-day="Wednesday" onclick="filterByDay('Wednesday', this)">Wednesday</button>
+      <button class="day-btn" data-day="Thursday" onclick="filterByDay('Thursday', this)">Thursday</button>
+      <button class="day-btn" data-day="Friday" onclick="filterByDay('Friday', this)">Friday</button>
+    </div>
+
+    <div class="classes-grid" id="semClasses"></div>
+  </div>
+
+  <!-- ── ADD CLASS PAGE ── -->
+  <div class="page" id="page-add">
+    <div class="form-card">
+      <div class="form-title">
+        <i class="bi bi-plus-circle"></i>
+        Add New Class
       </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Teacher Name</label>
-        <input type="text" class="form-control" id="teacher" placeholder="e.g. Dr. Muhammad Habib"/>
+      <div id="addFormMsg"></div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Subject Name</label>
+          <input type="text" class="form-control" id="subject" placeholder="e.g. Web Technologies"/>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Teacher Name</label>
+          <input type="text" class="form-control" id="teacher" placeholder="e.g. Dr. Muhammad Habib"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Day</label>
+          <select class="form-control" id="day">
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-control" id="time"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Room Number</label>
+          <input type="text" class="form-control" id="room" placeholder="e.g. CS-101"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Semester</label>
+          <select class="form-control" id="semester">
+            <option>1st Semester</option><option>2nd Semester</option>
+            <option>3rd Semester</option><option>4th Semester</option>
+            <option>5th Semester</option><option>6th Semester</option>
+            <option>7th Semester</option><option>8th Semester</option>
+          </select>
+        </div>
       </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Day</label>
-        <select class="form-select" id="day">
-          <option>Monday</option>
-          <option>Tuesday</option>
-          <option>Wednesday</option>
-          <option>Thursday</option>
-          <option>Friday</option>
-        </select>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Time</label>
-        <input type="time" class="form-control" id="time"/>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Room Number</label>
-        <input type="text" class="form-control" id="room" placeholder="e.g. CS-101"/>
-      </div>
-      <div class="mb-3">
-        <label class="form-label fw-bold">Semester</label>
-        <select class="form-select" id="semester">
-          <option>1st Semester</option>
-          <option>2nd Semester</option>
-          <option>3rd Semester</option>
-          <option>4th Semester</option>
-          <option>5th Semester</option>
-          <option>6th Semester</option>
-          <option>7th Semester</option>
-          <option>8th Semester</option>
-        </select>
-      </div>
-      <button class="btn btn-primary w-100" onclick="addClass()">
+      <button class="btn-submit" onclick="addClass()">
         <i class="bi bi-plus-circle"></i> Add Class
       </button>
     </div>
   </div>
-</section>
 
-<!-- About Section -->
-<section id="about" class="py-5">
-  <div class="container">
-    <h2 class="fw-bold mb-4"><i class="bi bi-info-circle"></i> About</h2>
-    <div class="card p-4" style="max-width: 600px;">
-
-      <p class="mb-0">Built by <strong>Ali Salman</strong> ARID No: <strong> 24-ARID-1041 </strong></p>
+  <!-- ── ABOUT PAGE ── -->
+  <div class="page" id="page-about">
+    <div class="about-grid">
+      <div class="about-card">
+        <h3><i class="bi bi-person-badge"></i> Student Info</h3>
+        <div class="tech-list">
+          <div class="tech-row"><span>Name</span><span class="tech-badge">Ali Salman</span></div>
+          <div class="tech-row"><span>Roll No</span><span class="tech-badge">22-CS-150</span></div>
+          <div class="tech-row"><span>University</span><span class="tech-badge">ARID University</span></div>
+          <div class="tech-row"><span>Semester</span><span class="tech-badge">4th Semester</span></div>
+          <div class="tech-row"><span>Department</span><span class="tech-badge">Computer Science</span></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3><i class="bi bi-stack"></i> Tech Stack</h3>
+        <div class="tech-list">
+          <div class="tech-row"><span>Node.js + Express</span><span class="tech-badge">Backend</span></div>
+          <div class="tech-row"><span>MongoDB Atlas</span><span class="tech-badge">Database</span></div>
+          <div class="tech-row"><span>Mongoose</span><span class="tech-badge">ODM</span></div>
+          <div class="tech-row"><span>Vanilla JS + Fetch API</span><span class="tech-badge">Frontend</span></div>
+          <div class="tech-row"><span>Railway.app</span><span class="tech-badge">Deployed</span></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3><i class="bi bi-check2-circle"></i> Features</h3>
+        <div class="tech-list">
+          <div class="tech-row"><span>Full CRUD Operations</span><span class="tech-badge">✓</span></div>
+          <div class="tech-row"><span>Semester Folders</span><span class="tech-badge">✓</span></div>
+          <div class="tech-row"><span>Filter by Day</span><span class="tech-badge">✓</span></div>
+          <div class="tech-row"><span>Search Classes</span><span class="tech-badge">✓</span></div>
+          <div class="tech-row"><span>Responsive Design</span><span class="tech-badge">✓</span></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3><i class="bi bi-link-45deg"></i> Links</h3>
+        <div class="tech-list">
+          <div class="tech-row"><span>GitHub Repo</span><a href="https://github.com/alisalmans/university-schedule-manager" target="_blank" class="tech-badge" style="text-decoration:none;cursor:pointer;">View ↗</a></div>
+          <div class="tech-row"><span>Live App</span><a href="https://university-schedule-manager-production.up.railway.app" target="_blank" class="tech-badge" style="text-decoration:none;cursor:pointer;">Open ↗</a></div>
+          <div class="tech-row"><span>REST API</span><span class="tech-badge">/api/classes</span></div>
+          <div class="tech-row"><span>Assignment</span><span class="tech-badge">Sem 4 — 2026</span></div>
+        </div>
+      </div>
     </div>
   </div>
-</section>
 
-<!-- Edit Modal -->
-<div class="modal fade" id="editModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold">Edit Class</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</main>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>✏️ Edit Class</h3>
+      <div class="btn-close-modal" onclick="closeModal()"><i class="bi bi-x"></i></div>
+    </div>
+    <input type="hidden" id="editId"/>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Subject Name</label>
+        <input type="text" class="form-control" id="editSubject"/>
       </div>
-      <div class="modal-body">
-        <input type="hidden" id="editId"/>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Subject Name</label>
-          <input type="text" class="form-control" id="editSubject"/>
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Teacher Name</label>
-          <input type="text" class="form-control" id="editTeacher"/>
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Day</label>
-          <select class="form-select" id="editDay">
-            <option>Monday</option>
-            <option>Tuesday</option>
-            <option>Wednesday</option>
-            <option>Thursday</option>
-            <option>Friday</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Time</label>
-          <input type="time" class="form-control" id="editTime"/>
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Room Number</label>
-          <input type="text" class="form-control" id="editRoom"/>
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-bold">Semester</label>
-          <select class="form-select" id="editSemester">
-            <option>1st Semester</option>
-            <option>2nd Semester</option>
-            <option>3rd Semester</option>
-            <option>4th Semester</option>
-            <option>5th Semester</option>
-            <option>6th Semester</option>
-            <option>7th Semester</option>
-            <option>8th Semester</option>
-          </select>
-        </div>
+      <div class="form-group full">
+        <label class="form-label">Teacher Name</label>
+        <input type="text" class="form-control" id="editTeacher"/>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button class="btn btn-primary" onclick="updateClass()">Save Changes</button>
+      <div class="form-group">
+        <label class="form-label">Day</label>
+        <select class="form-control" id="editDay">
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option>
+        </select>
       </div>
+      <div class="form-group">
+        <label class="form-label">Time</label>
+        <input type="time" class="form-control" id="editTime"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Room Number</label>
+        <input type="text" class="form-control" id="editRoom"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Semester</label>
+        <select class="form-control" id="editSemester">
+          <option>1st Semester</option><option>2nd Semester</option>
+          <option>3rd Semester</option><option>4th Semester</option>
+          <option>5th Semester</option><option>6th Semester</option>
+          <option>7th Semester</option><option>8th Semester</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="updateClass()">Save Changes</button>
     </div>
   </div>
 </div>
 
-<footer class="bg-dark text-white text-center py-3">
-  <p class="mb-0">© 2026 ARID University Schedule Manager — Ali Salman</p>
-</footer>
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  let allClasses = [];
+  const SEMESTERS = ['1st Semester','2nd Semester','3rd Semester','4th Semester',
+                     '5th Semester','6th Semester','7th Semester','8th Semester'];
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-  // Load all classes
-  async function loadClasses() {
-    try {
-      const res = await fetch('/api/classes');
-      allClasses = await res.json();
-      displayClasses(allClasses);
-    } catch (err) {
-      document.getElementById('classesContainer').innerHTML = 
-        '<div class="col-12 text-center"><p class="text-danger">Error loading classes</p></div>';
-    }
+  let allClasses = [];
+  let currentSemester = null;
+  let currentDayFilter = 'All';
+
+  // ─── INIT ───
+  async function init() {
+    buildSemesterSidebar();
+    await loadClasses();
+    renderDashboard();
   }
 
-  // Display classes
-  function displayClasses(classes) {
-    const container = document.getElementById('classesContainer');
-    if (classes.length === 0) {
-      container.innerHTML = '<div class="col-12 text-center py-5"><i class="bi bi-calendar-x display-1 text-muted"></i><p class="mt-3 text-muted">No classes found. Add your first class!</p></div>';
-      return;
-    }
-    container.innerHTML = classes.map(c => `
-      <div class="col-md-4 mb-4">
-        <div class="card class-card h-100 p-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge-day">${c.day}</span>
-            <small class="text-muted">${c.semester}</small>
-          </div>
-          <h5 class="fw-bold mt-2">${c.subject}</h5>
-          <p class="mb-1"><i class="bi bi-person"></i> ${c.teacher}</p>
-          <p class="mb-1"><i class="bi bi-clock"></i> ${c.time}</p>
-          <p class="mb-3"><i class="bi bi-door-open"></i> Room: ${c.room}</p>
-          <div class="d-flex gap-2 mt-auto">
-            <button class="btn btn-sm btn-outline-primary w-50" onclick="openEdit('${c._id}')">
-              <i class="bi bi-pencil"></i> Edit
-            </button>
-            <button class="btn btn-sm btn-outline-danger w-50" onclick="deleteClass('${c._id}')">
-              <i class="bi bi-trash"></i> Delete
-            </button>
-          </div>
-        </div>
+  function buildSemesterSidebar() {
+    const list = document.getElementById('semesterList');
+    list.innerHTML = SEMESTERS.map((sem, i) => `
+      <div class="sem-item" id="sem-nav-${i}" onclick="openSemester('${sem}', ${i})">
+        <i class="bi bi-folder2" style="font-size:15px;color:var(--text3)"></i>
+        <span>${sem}</span>
+        <span class="sem-badge" id="sem-badge-${i}">0</span>
       </div>
     `).join('');
   }
 
-  // Filter classes by day
-  function filterClasses() {
-    const day = document.getElementById('filterDay').value;
-    if (day === '') {
-      displayClasses(allClasses);
-    } else {
-      displayClasses(allClasses.filter(c => c.day === day));
+  // ─── LOAD CLASSES ───
+  async function loadClasses() {
+    try {
+      const res = await fetch('/api/classes');
+      allClasses = await res.json();
+      updateSemesterBadges();
+    } catch(e) {
+      showToast('Error loading classes', 'error');
     }
   }
 
-  // Add new class
+  function updateSemesterBadges() {
+    SEMESTERS.forEach((sem, i) => {
+      const count = allClasses.filter(c => c.semester === sem).length;
+      const badge = document.getElementById(`sem-badge-${i}`);
+      if(badge) badge.textContent = count;
+    });
+    // Update stats
+    document.getElementById('statTotal').textContent = allClasses.length;
+    const today = DAYS[new Date().getDay()];
+    document.getElementById('statToday').textContent = allClasses.filter(c => c.day === today).length;
+    const activeSems = new Set(allClasses.map(c => c.semester)).size;
+    document.getElementById('statSems').textContent = activeSems;
+    const uniqueTeachers = new Set(allClasses.map(c => c.teacher)).size;
+    document.getElementById('statTeachers').textContent = uniqueTeachers;
+  }
+
+  // ─── DASHBOARD ───
+  function renderDashboard() {
+    const today = DAYS[new Date().getDay()];
+    document.getElementById('todayDay').textContent = `— ${today}`;
+
+    const todayClasses = allClasses.filter(c => c.day === today);
+    const todayContainer = document.getElementById('todayClasses');
+
+    if(todayClasses.length === 0) {
+      todayContainer.innerHTML = `
+        <div class="empty-state" style="padding:30px 20px">
+          <div class="empty-icon">🌟</div>
+          <h3>No classes today!</h3>
+          <p>Enjoy your free day</p>
+        </div>`;
+    } else {
+      todayContainer.innerHTML = todayClasses.sort((a,b) => a.time.localeCompare(b.time)).map(c => renderCard(c, true)).join('');
+    }
+
+    // Semester overview cards
+    const overview = document.getElementById('semesterOverview');
+    overview.innerHTML = SEMESTERS.map((sem, i) => {
+      const count = allClasses.filter(c => c.semester === sem).length;
+      return `
+        <div onclick="openSemester('${sem}', ${i})" style="
+          background:var(--surface);border:1px solid var(--border);
+          border-radius:12px;padding:18px;cursor:pointer;
+          transition:all 0.2s;display:flex;flex-direction:column;gap:8px;
+          " onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'"
+             onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+          <div style="font-size:24px">📁</div>
+          <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700">${sem}</div>
+          <div style="font-size:12px;color:var(--text3)">${count} ${count === 1 ? 'class' : 'classes'}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // ─── OPEN SEMESTER ───
+  function openSemester(sem, idx) {
+    currentSemester = sem;
+    currentDayFilter = 'All';
+
+    // Update sidebar active
+    document.querySelectorAll('.sem-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const semNav = document.getElementById(`sem-nav-${idx}`);
+    if(semNav) semNav.classList.add('active');
+
+    // Update folder icon color based on index
+    const colors = ['var(--day-mon)','var(--day-tue)','var(--day-wed)','var(--day-thu)','var(--day-fri)','var(--accent)','var(--accent2)','var(--accent3)'];
+    document.querySelector('.sem-folder-icon').style.background = `linear-gradient(135deg, ${colors[idx % colors.length]}, ${colors[(idx+1) % colors.length]})`;
+
+    document.getElementById('semPageTitle').textContent = sem;
+    document.getElementById('topbarTitle').innerHTML = sem + '<span id="topbarSub">Semester folder</span>';
+
+    // Reset day filter buttons
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.day-btn[data-day="All"]').classList.add('active');
+
+    showPageById('semester');
+    renderSemesterClasses();
+  }
+
+  function renderSemesterClasses() {
+    const classes = allClasses.filter(c => c.semester === currentSemester);
+    const filtered = currentDayFilter === 'All' ? classes : classes.filter(c => c.day === currentDayFilter);
+    const sorted = [...filtered].sort((a,b) => {
+      const dayOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+      const di = dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
+      if(di !== 0) return di;
+      return a.time.localeCompare(b.time);
+    });
+
+    document.getElementById('semPageSub').textContent = `${classes.length} ${classes.length === 1 ? 'class' : 'classes'}`;
+
+    const container = document.getElementById('semClasses');
+    if(sorted.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📂</div>
+          <h3>${currentDayFilter === 'All' ? 'No classes yet' : `No ${currentDayFilter} classes`}</h3>
+          <p>${currentDayFilter === 'All' ? 'Add your first class to this semester' : 'Try selecting a different day'}</p>
+          ${currentDayFilter === 'All' ? `<button class="btn-empty" onclick="showPage('add',null)"><i class="bi bi-plus"></i> Add Class</button>` : ''}
+        </div>`;
+    } else {
+      container.innerHTML = sorted.map(c => renderCard(c)).join('');
+    }
+  }
+
+  // ─── RENDER CARD ───
+  function renderCard(c, compact = false) {
+    const time12 = formatTime(c.time);
+    return `
+      <div class="class-card" data-day="${c.day}" data-id="${c._id}">
+        <div class="card-top">
+          <div class="day-pill">${c.day}</div>
+          <div class="card-actions">
+            <div class="btn-icon edit" onclick="openEdit('${c._id}')"><i class="bi bi-pencil"></i></div>
+            <div class="btn-icon delete" onclick="deleteClass('${c._id}')"><i class="bi bi-trash"></i></div>
+          </div>
+        </div>
+        <div class="class-subject">${c.subject}</div>
+        <div class="class-meta">
+          <div class="meta-row"><i class="bi bi-person"></i>${c.teacher}</div>
+          <div class="meta-row"><i class="bi bi-clock"></i>${time12}</div>
+          <div class="meta-row"><i class="bi bi-door-open"></i>Room ${c.room}</div>
+          ${!compact ? '' : `<div class="meta-row"><i class="bi bi-folder2"></i>${c.semester}</div>`}
+        </div>
+      </div>`;
+  }
+
+  function formatTime(t) {
+    if(!t) return t;
+    const [h, m] = t.split(':');
+    const hr = parseInt(h);
+    const ampm = hr >= 12 ? 'PM' : 'AM';
+    const hr12 = hr % 12 || 12;
+    return `${hr12}:${m} ${ampm}`;
+  }
+
+  // ─── DAY FILTER ───
+  function filterByDay(day, btn) {
+    currentDayFilter = day;
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSemesterClasses();
+  }
+
+  // ─── SEARCH ───
+  function handleSearch() {
+    const q = document.getElementById('globalSearch').value.toLowerCase().trim();
+    if(!q) { renderDashboard(); return; }
+
+    const results = allClasses.filter(c =>
+      c.subject.toLowerCase().includes(q) ||
+      c.teacher.toLowerCase().includes(q) ||
+      c.room.toLowerCase().includes(q) ||
+      c.day.toLowerCase().includes(q)
+    );
+
+    // Show results in today's section temporarily
+    const todayContainer = document.getElementById('todayClasses');
+    document.getElementById('todayDay').textContent = `— ${results.length} result${results.length !== 1 ? 's' : ''}`;
+
+    if(results.length === 0) {
+      todayContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>No results found</h3><p>Try a different search term</p></div>`;
+    } else {
+      todayContainer.innerHTML = results.map(c => renderCard(c, true)).join('');
+    }
+  }
+
+  // ─── ADD CLASS ───
   async function addClass() {
     const data = {
-      subject: document.getElementById('subject').value,
-      teacher: document.getElementById('teacher').value,
+      subject: document.getElementById('subject').value.trim(),
+      teacher: document.getElementById('teacher').value.trim(),
       day: document.getElementById('day').value,
       time: document.getElementById('time').value,
-      room: document.getElementById('room').value,
+      room: document.getElementById('room').value.trim(),
       semester: document.getElementById('semester').value
     };
 
-    if (!data.subject || !data.teacher || !data.time || !data.room) {
-      document.getElementById('formMessage').innerHTML = 
-        '<div class="alert alert-danger">Please fill all fields!</div>';
-      return;
+    if(!data.subject || !data.teacher || !data.time || !data.room) {
+      showToast('Please fill all fields!', 'error'); return;
     }
 
     try {
@@ -280,25 +1174,27 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      if (res.ok) {
-        document.getElementById('formMessage').innerHTML = 
-          '<div class="alert alert-success">Class added successfully!</div>';
+      if(res.ok) {
+        showToast('Class added successfully!', 'success');
         document.getElementById('subject').value = '';
         document.getElementById('teacher').value = '';
         document.getElementById('time').value = '';
         document.getElementById('room').value = '';
-        loadClasses();
-        setTimeout(() => document.getElementById('formMessage').innerHTML = '', 3000);
+        await loadClasses();
+        renderDashboard();
+        // Switch to the semester folder
+        const idx = SEMESTERS.indexOf(data.semester);
+        openSemester(data.semester, idx);
       }
-    } catch (err) {
-      document.getElementById('formMessage').innerHTML = 
-        '<div class="alert alert-danger">Error adding class!</div>';
+    } catch(e) {
+      showToast('Error adding class!', 'error');
     }
   }
 
-  // Open edit modal
+  // ─── EDIT ───
   function openEdit(id) {
     const c = allClasses.find(c => c._id === id);
+    if(!c) return;
     document.getElementById('editId').value = c._id;
     document.getElementById('editSubject').value = c.subject;
     document.getElementById('editTeacher').value = c.teacher;
@@ -306,18 +1202,21 @@
     document.getElementById('editTime').value = c.time;
     document.getElementById('editRoom').value = c.room;
     document.getElementById('editSemester').value = c.semester;
-    new bootstrap.Modal(document.getElementById('editModal')).show();
+    document.getElementById('editModal').classList.add('open');
   }
 
-  // Update class
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+
   async function updateClass() {
     const id = document.getElementById('editId').value;
     const data = {
-      subject: document.getElementById('editSubject').value,
-      teacher: document.getElementById('editTeacher').value,
+      subject: document.getElementById('editSubject').value.trim(),
+      teacher: document.getElementById('editTeacher').value.trim(),
       day: document.getElementById('editDay').value,
       time: document.getElementById('editTime').value,
-      room: document.getElementById('editRoom').value,
+      room: document.getElementById('editRoom').value.trim(),
       semester: document.getElementById('editSemester').value
     };
     try {
@@ -326,26 +1225,79 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
-      bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
-      loadClasses();
-    } catch (err) {
-      alert('Error updating class!');
+      closeModal();
+      showToast('Class updated!', 'success');
+      await loadClasses();
+      if(currentSemester) renderSemesterClasses();
+      else renderDashboard();
+    } catch(e) {
+      showToast('Error updating class!', 'error');
     }
   }
 
-  // Delete class
+  // ─── DELETE ───
   async function deleteClass(id) {
-    if (!confirm('Are you sure you want to delete this class?')) return;
+    if(!confirm('Delete this class?')) return;
     try {
       await fetch(`/api/classes/${id}`, { method: 'DELETE' });
-      loadClasses();
-    } catch (err) {
-      alert('Error deleting class!');
+      showToast('Class deleted!', 'success');
+      await loadClasses();
+      if(currentSemester) renderSemesterClasses();
+      else renderDashboard();
+    } catch(e) {
+      showToast('Error deleting class!', 'error');
     }
   }
 
-  // Load on start
-  loadClasses();
+  // ─── NAVIGATION ───
+  function showPage(name, navEl) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.sem-item').forEach(el => el.classList.remove('active'));
+    if(navEl) navEl.classList.add('active');
+
+    showPageById(name);
+
+    const titles = {
+      dashboard: ['Dashboard', 'Overview of your schedule'],
+      add: ['Add Class', 'Add a new class to your schedule'],
+      about: ['About', 'Project information']
+    };
+    if(titles[name]) {
+      document.getElementById('topbarTitle').innerHTML = titles[name][0] + `<span id="topbarSub">${titles[name][1]}</span>`;
+    }
+
+    if(name === 'dashboard') renderDashboard();
+    closeSidebar();
+  }
+
+  function showPageById(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page-${name}`).classList.add('active');
+  }
+
+  // ─── SIDEBAR MOBILE ───
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlayBg').classList.toggle('open');
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlayBg').classList.remove('open');
+  }
+
+  // ─── TOAST ───
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle-fill' : 'x-circle-fill'}"></i> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // ─── START ───
+  init();
 </script>
 </body>
 </html>
